@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coin flip</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --text: #e8ecf1;
+      --muted: #8b9aab;
+      --gold: #e8c547;
+      --silver: #c0cad4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(ellipse 120% 80% at 50% 0%, #1e2a3d 0%, var(--bg) 55%);
+      color: var(--text);
+    }
+
+    h1 {
+      font-weight: 600;
+      font-size: 1.25rem;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .stage {
+      perspective: 800px;
+      margin-bottom: 2rem;
+    }
+
+    .coin {
+      width: 140px;
+      height: 140px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.1s ease-out;
+    }
+
+    .coin.flipping {
+      transition: transform 1.4s cubic-bezier(0.45, 0.05, 0.25, 1);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      font-weight: 700;
+      backface-visibility: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        inset 0 2px 12px rgba(255, 255, 255, 0.08),
+        0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .heads {
+      background: linear-gradient(145deg, #3d4f66 0%, #2a3544 50%, #1f2835 100%);
+      color: var(--gold);
+      transform: rotateY(0deg);
+    }
+
+    .tails {
+      background: linear-gradient(215deg, #4a5568 0%, #353f4f 50%, #252d3a 100%);
+      color: var(--silver);
+      transform: rotateY(180deg);
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      padding: 0.85rem 1.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--bg);
+      background: linear-gradient(180deg, #f0d060 0%, var(--gold) 100%);
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(232, 197, 71, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(232, 197, 71, 0.45);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result {
+      margin-top: 1.5rem;
+      min-height: 1.5rem;
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+
+    .result strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <h1>Coin flip</h1>
+  <div class="stage">
+    <div class="coin" id="coin" aria-live="polite">
+      <div class="face heads">H</div>
+      <div class="face tails">T</div>
+    </div>
+  </div>
+  <button type="button" id="flip">Flip</button>
+  <p class="result" id="result">Press flip for heads or tails.</p>
+
+  <script>
+    const coin = document.getElementById("coin");
+    const btn = document.getElementById("flip");
+    const result = document.getElementById("result");
+
+    let rotation = 0;
+
+    function flip() {
+      btn.disabled = true;
+      const isHeads = Math.random() < 0.5;
+      const extraSpins = 4 + Math.floor(Math.random() * 3);
+      const targetDeg = isHeads ? 0 : 180;
+      const fullTurns = extraSpins * 360;
+      rotation =
+        rotation + fullTurns + ((targetDeg - (rotation % 360) + 360) % 360);
+
+      coin.classList.add("flipping");
+      coin.style.transform = `rotateY(${rotation}deg)`;
+
+      const onEnd = () => {
+        coin.classList.remove("flipping");
+        coin.removeEventListener("transitionend", onEnd);
+        const label = isHeads ? "Heads" : "Tails";
+        result.innerHTML = `You got <strong>${label}</strong>.`;
+        btn.disabled = false;
+      };
+
+      coin.addEventListener("transitionend", onEnd);
+    }
+
+    btn.addEventListener("click", flip);
+  </script>
+</body>
+</html>
